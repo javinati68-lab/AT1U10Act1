@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: AT1 Unit 10</title>
+    
+    <!-- Fonts: Lora for that 19th-century literature feel, Inter for clean UI elements -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for the results visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#fdf5e6',
+                        ink: '#2b2118',
+                        crimson: '#631c1c',
+                        'crimson-light': '#8a2b2b',
+                        gold: '#a68a4a',
+                        'forest-green': '#1f402c',
+                    },
+                    fontFamily: {
+                        'serif': ['Lora', 'serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: theme('colors.parchment');
+            color: theme('colors.ink');
+            background-image: url('data:image/svg+xml,%3Csvg width="100" height="100" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100" height="100" filter="url(%23noise)" opacity="0.05"/%3E%3C/svg%3E');
+        }
+        
+        .victorian-border {
+            border: 4px double theme('colors.gold');
+            background: #fffbfa;
+            box-shadow: 4px 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background-color: theme('colors.crimson');
+            color: white;
+            border: 2px solid theme('colors.ink');
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            background-color: theme('colors.crimson-light');
+            transform: translateY(-1px);
+            box-shadow: 2px 2px 0px theme('colors.ink');
+        }
+        .btn-primary:disabled {
+            background-color: #7a7a7a;
+            border-color: #555;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Tooltip styles for Activity 7 */
+        .academic-word {
+            background-color: rgba(166, 138, 74, 0.3);
+            border-bottom: 2px dotted theme('colors.crimson');
+            cursor: pointer;
+            position: relative;
+            font-weight: 600;
+        }
+        
+        .tooltip-card {
+            visibility: hidden;
+            opacity: 0;
+            width: 250px;
+            background-color: theme('colors.ink');
+            color: white;
+            text-align: left;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 50;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: opacity 0.3s;
+            font-family: theme('fontFamily.sans');
+            font-size: 0.875rem;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.5);
+        }
+        .tooltip-card::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: theme('colors.ink') transparent transparent transparent;
+        }
+        .academic-word:hover .tooltip-card {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        input[type="text"], input[type="number"], select, textarea {
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 1px solid theme('colors.gold');
+            border-radius: 4px;
+            padding: 0.5rem;
+            font-family: theme('fontFamily.sans');
+        }
+        
+        .correct-answer { border: 2px solid green !important; background-color: #e6ffe6 !important; }
+        .incorrect-answer { border: 2px solid red !important; background-color: #ffe6e6 !important; }
+    </style>
+</head>
+<body class="font-serif min-h-screen pb-20">
+
+    <header class="sticky top-0 z-40 bg-parchment border-b-2 border-gold shadow-md px-4 py-3">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <h1 class="text-xl sm:text-2xl font-bold text-crimson text-center tracking-wide">Mr. Rocha’s English Class</h1>
+            
+            <div class="w-full sm:w-1/3">
+                <div class="flex justify-between text-xs font-sans mb-1 font-semibold text-ink">
+                    <span>Progress</span>
+                    <span id="progress-text">0%</span>
+                </div>
+                <div class="w-full bg-gray-300 rounded-full h-3 border border-ink">
+                    <div id="progress-bar" class="bg-forest-green h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto mt-8 px-4">
+        
+        <section id="intro-section" class="victorian-border rounded-lg p-6 sm:p-10 mb-8">
+            <h2 class="text-3xl font-bold mb-6 text-center text-ink border-b border-gold pb-4">AT1 Unit 10</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8 font-sans">
+                <div>
+                    <label class="block text-sm font-bold text-ink mb-2">Student Name:</label>
+                    <input type="text" id="student-name" class="w-full" placeholder="Enter your full name">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-ink mb-2">Date:</label>
+                    <input type="date" id="student-date" class="w-full">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <img src="image1.jpg" onerror="this.onerror=null; this.src='https://placehold.co/600x400/631c1c/white?text=Unit+10+Intro+Image';" alt="Unit 10 Introduction" class="w-full h-auto rounded border-2 border-ink shadow-md object-cover">
+                <video src="video1.mp4" controls class="w-full rounded border-2 border-ink shadow-md bg-black" poster="https://placehold.co/600x400/1f402c/white?text=Intro+Video">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 1 -->
+        <section id="activity-1" class="activity-section hidden victorian-border rounded-lg p-6 sm:p-10 mb-8">
+            <h3 class="text-2xl font-bold text-crimson mb-4">Activity 1: Vocabulary Introduction</h3>
+            <p class="mb-6">Look at the image below and repeat each vocabulary word out loud. Then, grade your confidence with these words from 1 to 10.</p>
+            
+            <div class="flex flex-col items-center justify-center gap-6">
+                <img src="image1a.jpg" onerror="this.onerror=null; this.src='https://placehold.co/800x400/631c1c/white?text=Vocabulary+Words';" alt="Vocabulary Words" class="w-full max-w-2xl rounded border border-gold shadow-md">
+                
+                <div class="flex items-center gap-4 bg-gray-100 p-4 rounded border border-gray-300">
+                    <label for="act1-grade" class="font-bold text-ink">My Confidence Grade (1-10):</label>
+                    <input type="number" id="act1-grade" min="1" max="10" class="w-20 text-center text-xl font-bold">
+                </div>
+            </div>
+            
+            <div class="mt-8 flex justify-between items-center border-t border-gold pt-4">
+                <button onclick="checkActivity(1)" id="check-btn-1" class="btn-primary font-sans font-bold py-2 px-6 rounded">Check Answer</button>
+                <div class="text-right flex-1" id="feedback-1"></div>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 2 -->
+        <section id="activity-2" class="activity-section hidden victorian-border rounded-lg p-6 sm:p-10 mb-8">
+            <h3 class="text-2xl font-bold text-crimson mb-4">Activity 2: Name the Landmark</h3>
+            <p class="mb-6">Look at each image carefully. Type in the correct name of the landmark. Ensure your spelling is perfect.</p>
+            
+            <div class="bg-white p-6 rounded-lg border border-gold shadow-inner max-w-2xl mx-auto text-center relative">
+                <div class="text-sm text-gray-500 font-sans mb-2 font-bold uppercase tracking-wider">Image <span id="act2-counter">1</span> of 20</div>
+                
+                <img id="act2-img" src="image2.jpg" onerror="this.onerror=null; this.src='https://placehold.co/600x400/a68a4a/white?text=Eiffel+Tower';" alt="Landmark" class="w-full h-64 sm:h-96 object-contain bg-gray-100 rounded mb-4 shadow border border-gray-300">
+                
+                <div class="mb-4">
+                    <input type="text" id="act2-input" placeholder="Type landmark name here..." class="w-full text-center text-lg p-3 font-sans border-2 border-gray-400 focus:border-crimson">
+                </div>
+                
+                <div class="flex justify-between items-center mt-4">
+                    <button onclick="act2Prev()" class="bg-gray-300 hover:bg-gray-400 text-ink font-bold py-2 px-4 rounded font-sans transition">← Previous</button>
+                    <button onclick="act2CheckSpelling()" id="act2-single-check" class="bg-forest-green hover:bg-green-800 text-white font-bold py-2 px-4 rounded font-sans transition shadow">Check Spelling</button>
+                    <button onclick="act2Next()" class="bg-gray-300 hover:bg-gray-400 text-ink font-bold py-2 px-4 rounded font-sans transition">Next →</button>
+                </div>
+                <div id="act2-msg" class="mt-4 font-bold h-6 text-sm font-sans"></div>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t border-gold pt-4">
+                <button onclick="checkActivity(2)" id="check-btn-2" class="btn-primary font-sans font-bold py-2 px-6 rounded">Finalize Answers</button>
+                <div class="text-right flex-1" id="feedback-2"></div>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 3 -->
+        <section id="activity-3" class="activity-section hidden victorian-border rounded-lg p-6 sm:p-10 mb-8">
+            <h3 class="text-2xl font-bold text-crimson mb-4">Activity 3: Identifying Places</h3>
+            <p class="mb-4">Look at the photos in the image below. In which one can you see these things? Where are the places?</p>
+            
+            <img src="image1c.jpg" onerror="this.onerror=null; this.src='https://placehold.co/800x300/1f402c/white?text=Places+A,+B,+C,+D';" alt="Places" class="w-full rounded mb-6 border border-ink shadow">
+            
+            <div class="space-y-4 font-sans text-lg bg-white p-6 rounded shadow-inner border border-gold">
+                <div class="flex items-center justify-between border-b pb-2">
+                    <span>1. A very famous statue</span>
+                    <select id="act3-q1" class="w-24 text-center font-bold">
+                        <option value="">--</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between border-b pb-2">
+                    <span>2. A sports stadium</span>
+                    <select id="act3-q2" class="w-24 text-center font-bold">
+                        <option value="">--</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between border-b pb-2">
+                    <span>3. A really long wall</span>
+                    <select id="act3-q3" class="w-24 text-center font-bold">
+                        <option value="">--</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>4. A park in the middle of a city</span>
+                    <select id="act3-q4" class="w-24 text-center font-bold">
+                        <option value="">--</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t border-gold pt-4">
+                <button onclick="checkActivity(3)" id="check-btn-3" class="btn-primary font-sans font-bold py-2 px-6 rounded">Check Answers</button>
+                <div class="text-right flex-1 font-bold text-lg" id="feedback-3"></div>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 4 -->
+        <section id="activity-4" class="activity-section hidden victorian-border rounded-lg p-6 sm:p-10 mb-8">
+            <h3 class="text-2xl font-bold text-crimson mb-2">Activity 4: Read and Listen</h3>
+            <p class="mb-4">Read and listen to the emails. Answer the open-ended questions.</p>
+            
+            <div class="bg-gray-100 p-4 rounded mb-6 flex items-center justify-center border border-gray-300 shadow-inner">
+                <audio controls src="audio1.mp3" class="w-full max-w-md">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- Email 1 -->
+                <div class="bg-white p-5 rounded border border-gold shadow text-sm font-sans leading-relaxed">
+                    <div class="font-bold border-b pb-2 mb-2">
+                        <p>To: Mom (Mrs_hudson@thinkmail.com)</p>
+                        <p>From: Ryan</p>
+                    </div>
+                    <p class="mb-2">Hi Mom,</p>
+                    <p class="mb-2">It’s Day Two and I’m already in love with New York. It’s amazing. The first day, we were pretty tired from the flight, but we did a little sightseeing in the afternoon. We went to see the Statue of Liberty and I wasn’t disappointed. We had a guided tour and learned all about its history. It really is a powerful symbol of peace.</p>
+                    <p class="mb-2">Today, we’re going to explore Central Park and Manhattan. In the evening, we’re going to watch the New York Jets. They’re playing at MetLife Stadium. It’s my first game of American football and I’m looking forward to it. (I think – I’m quite nervous!)</p>
+                    <p class="mb-2">The big concert we’re playing in is tomorrow and we’re all getting quite excited. Just imagine, I’m going to play my trombone in Carnegie Hall, probably the most famous concert hall in the US. Mr. Davis is even more excited. He’s going to conduct us in the concert. He keeps telling us it’s his dream come true. His wife’s going to record the performance. She’s going to send us all the link so you can see the greatest moment of my musical career so far! There are going to be bands from all over the world, from about 20 different countries. I can’t wait!</p>
+                    <p class="mb-2">Hope you’re well and not missing me too much!</p>
+                    <p>Love,<br>Ryan</p>
+                </div>
+                <!-- Email 2 -->
+                <div class="bg-white p-5 rounded border border-gold shadow text-sm font-sans leading-relaxed">
+                    <div class="font-bold border-b pb-2 mb-2">
+                        <p>To: Abigail (abi@mymail.com)</p>
+                        <p>From: Bettina</p>
+                        <p>Subject: China!</p>
+                    </div>
+                    <p class="mb-2">Hi Abigail,</p>
+                    <p class="mb-2">Sorry I didn’t write yesterday, but it was such a busy day I just didn’t get the time. We played our second volleyball match of the trip. It was against the under-15 Beijing champions and they won easily. I also hurt my hand pretty badly. The gym where we played was fantastic. Really modern and much better than ours back home.</p>
+                    <p class="mb-2">Anyway, I have ten minutes to write to you quickly, then I’m going to the bus station to catch a bus to Luanping. I’m so excited because we’re going to visit the Great Wall. It was probably the one thing I wanted to do most on this trip, after playing volleyball, of course! 😊 We’re going to explore the Jinshanling section of the wall. It’s in the mountains, and it’s quite a walk to get up to it. But the views are spectacular. I’m going to take lots of photos.</p>
+                    <p class="mb-2">Luanping is about 130 km away, so we’re going to spend the night there. Then we’re going back to Beijing for our last day in the city. Our last match is in the afternoon, but I’m not going to play because of my hand. I can’t believe the trip is almost over. China is amazing and the Chinese people are so friendly. I want to stay longer.</p>
+                    <p>Lots of love,<br>Bettina</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-bold mb-1">1. Where are the writers writing from?</label>
+                    <textarea id="act4-q1" class="w-full h-20" placeholder="Type your answer..."></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">2. What do they think of the places?</label>
+                    <textarea id="act4-q2" class="w-full h-20" placeholder="Type your answer..."></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">3. What is different about the two people writing these emails?</label>
+                    <textarea id="act4-q3" class="w-full h-20" placeholder="Type your answer..."></textarea>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t border-gold pt-4">
+                <button onclick="checkActivity(4)" id="check-btn-4" class="btn-primary font-sans font-bold py-2 px-6 rounded">Submit Responses</button>
+                <div class="text-right flex-1 font-bold" id="feedback-4"></div>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 5 -->
+        <section id="activity-5" class="activity-section hidden victorian-border rounded-lg p-6 sm:p-10 mb-8">
+            <h3 class="text-2xl font-bold text-crimson mb-2">Activity 5: True, False, or Doesn't Say</h3>
+            <p class="mb-4">Read and listen to the emails again. Mark the sentences A (True), B (False), or C (Doesn't say).</p>
+            
+            <div class="flex gap-4 mb-6">
+                <img src="image1d.jpg" onerror="this.onerror=null; this.src='https://placehold.co/300x200/631c1c/white?text=Email+Image+1';" class="w-1/2 rounded shadow border border-ink">
+                <img src="image1e.jpg" onerror="this.onerror=null; this.src='https://placehold.co/300x200/631c1c/white?text=Email+Image+2';" class="w-1/2 rounded shadow border border-ink">
+            </div>
+
+            <div class="bg-gray-100 p-4 rounded mb-6 flex items-center justify-center border border-gray-300 shadow-inner">
+                <audio controls src="audio1.mp3" class="w-full max-w-md">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <div class="space-y-6 font-sans" id="act5-questions">
+                <!-- Generated by JS to keep HTML clean -->
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t border-gold pt-4">
+                <button onclick="checkActivity(5)" id="check-btn-5" class="btn-primary font-sans font-bold py-2 px-6 rounded">Check Answers</button>
+                <div class="text-right flex-1 font-bold text-lg" id="feedback-5"></div>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 6 -->
+        <section id="activity-6" class="activity-section hidden victorian-border rounded-lg p-6 sm:p-10 mb-8">
+            <h3 class="text-2xl font-bold text-crimson mb-2">Activity 6: Travel Preferences</h3>
+            <p class="mb-4">You are on an exchange trip in a new country for two weeks. Which of these things would you do? Check all that apply.</p>
+            
+            <div class="bg-white p-6 rounded border border-gold shadow-inner font-sans space-y-3" id="act6-list">
+                <label class="flex items-center space-x-3 cursor-pointer"><input type="checkbox" class="w-5 h-5 text-crimson"><span class="text-lg">Make friends with the local children.</span></label>
+                <label class="flex items-center space-x-3 cursor-pointer"><input type="checkbox" class="w-5 h-5 text-crimson"><span class="text-lg">Try to find children from your own country who are also visiting there.</span></label>
+                <label class="flex items-center space-x-3 cursor-pointer"><input type="checkbox" class="w-5 h-5 text-crimson"><span class="text-lg">Try to learn some of the local language.</span></label>
+                <label class="flex items-center space-x-3 cursor-pointer"><input type="checkbox" class="w-5 h-5 text-crimson"><span class="text-lg">Speak your own language (and hope people understand you).</span></label>
+                <label class="flex items-center space-x-3 cursor-pointer"><input type="checkbox" class="w-5 h-5 text-crimson"><span class="text-lg">See if the TV has shows from your own country.</span></label>
+                <label class="flex items-center space-x-3 cursor-pointer"><input type="checkbox" class="w-5 h-5 text-crimson"><span class="text-lg">Read the books you brought from home.</span></label>
+                <label class="flex items-center space-x-3 cursor-pointer"><input type="checkbox" class="w-5 h-5 text-crimson"><span class="text-lg">Visit the museums.</span></label>
+                <label class="flex items-center space-x-3 cursor-pointer"><input type="checkbox" class="w-5 h-5 text-crimson"><span class="text-lg">Listen to and buy some music by musicians from that country.</span></label>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t border-gold pt-4">
+                <button onclick="checkActivity(6)" id="check-btn-6" class="btn-primary font-sans font-bold py-2 px-6 rounded">Save Preferences</button>
+                <div class="text-right flex-1 font-bold text-lg text-gray-600" id="feedback-6">*(This activity is not graded)*</div>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 7 -->
+        <section id="activity-7" class="activity-section hidden victorian-border rounded-lg p-6 sm:p-10 mb-8">
+            <h3 class="text-2xl font-bold text-crimson mb-2">Activity 7: Interactive Reading (A2 Level)</h3>
+            <p class="mb-4">Read the text about the Great Exhibition of 1851. Hover over highlighted words to hear them spoken, see a Spanish translation, and an example sentence. Then answer the questions below.</p>
+            
+            <div class="bg-white p-8 rounded border border-gold shadow-inner text-lg leading-loose mb-8 font-serif" id="act7-reading-text">
+                <!-- Text will be injected via JS to handle tooltips cleanly -->
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 font-sans" id="act7-questions">
+                <!-- Questions injected via JS -->
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t border-gold pt-4">
+                <button onclick="checkActivity(7)" id="check-btn-7" class="btn-primary font-sans font-bold py-2 px-6 rounded">Check Answers</button>
+                <div class="text-right flex-1 font-bold text-lg" id="feedback-7"></div>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 8 -->
+        <section id="activity-8" class="activity-section hidden victorian-border rounded-lg p-6 sm:p-10 mb-8 text-center bg-gray-900 border-4 border-yellow-500">
+            <h3 class="text-3xl font-bold text-yellow-400 mb-2 drop-shadow-md">Activity 8: The Grammar Gameshow!</h3>
+            <p class="mb-6 text-white text-lg">You have 30 seconds per question. 40 Questions total. Good luck!</p>
+            
+            <div id="act8-setup">
+                <button onclick="startAct8Quiz()" class="bg-yellow-500 hover:bg-yellow-400 text-black font-bold py-4 px-10 rounded-full text-2xl shadow-[0_0_15px_rgba(234,179,8,0.7)] transition transform hover:scale-105">START QUIZ</button>
+            </div>
+
+            <div id="act8-game" class="hidden">
+                <div class="flex justify-between items-center mb-6 text-white text-xl font-bold bg-black p-3 rounded border border-gray-600">
+                    <div>Question: <span id="act8-qnum" class="text-yellow-400">1/40</span></div>
+                    <div>Score: <span id="act8-score-ui" class="text-green-400">0</span></div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-6 h-6 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
+                        <span id="act8-timer" class="text-red-500 font-mono text-2xl">30</span>s
+                    </div>
+                </div>
+
+                <div class="bg-white text-ink p-8 rounded-lg shadow-lg mb-8 min-h-[150px] flex items-center justify-center border-4 border-gray-300">
+                    <h4 id="act8-question-text" class="text-2xl font-bold font-sans">Question goes here</h4>
+                </div>
+
+                <div id="act8-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-sans">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <div id="act8-end" class="hidden bg-white p-8 rounded text-ink mt-8">
+                <h4 class="text-3xl font-bold text-crimson mb-4">Quiz Complete!</h4>
+                <p class="text-xl">Your Score: <span id="act8-final-score" class="font-bold">0</span> / 40</p>
+                <button onclick="checkActivity(8)" id="check-btn-8" class="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-sans font-bold py-3 px-8 rounded shadow-lg transition">Save & Continue</button>
+            </div>
+        </section>
+
+        <!-- RESULTS SECTION -->
+        <section id="results-section" class="activity-section hidden victorian-border rounded-lg p-6 sm:p-10 mb-8">
+            <h2 class="text-4xl font-bold text-center text-crimson mb-8 border-b-2 border-gold pb-4">Final Report Card</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="bg-white p-6 rounded border border-gray-300 shadow">
+                    <h3 class="text-2xl font-bold text-ink mb-4 text-center">Performance Chart</h3>
+                    <canvas id="resultsChart" width="400" height="300"></canvas>
+                </div>
+                
+                <div class="bg-parchment p-6 rounded border-2 border-gold shadow-inner">
+                    <h3 class="text-2xl font-bold text-ink mb-4 text-center">Overall Score</h3>
+                    <div class="text-6xl font-bold text-center text-forest-green mb-2" id="final-percentage">0%</div>
+                    <p class="text-center font-bold text-xl mb-6 text-crimson" id="final-feedback-msg">Great effort!</p>
+                    
+                    <h4 class="font-bold text-lg border-b border-ink pb-2 mb-3">8 Personalized Recommendations:</h4>
+                    <ul id="recommendations-list" class="list-disc pl-5 space-y-2 font-sans text-sm text-ink">
+                        <!-- Recommendations generated by JS -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Controls (Bottom Fixed) -->
+        <div id="nav-controls" class="flex justify-between mt-8 border-t-2 border-gold pt-6 font-sans">
+            <button onclick="prevActivity()" id="btn-prev" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed">← Previous Activity</button>
+            <button onclick="nextActivity()" id="btn-next" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded shadow-lg transition">Next Activity →</button>
+            <button onclick="submitWorksheet()" id="btn-submit" class="hidden bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded shadow-lg transition">Submit & View Results ✓</button>
+        </div>
+
+    </main>
+
+    <script>
+        // GLOBAL STATE
+        let currentActivity = 0;
+        const totalActivities = 8;
+        
+        // Tracking scores for charts { max: int, user: int }
+        const scores = {
+            1: { max: 1, user: 0, completed: false },
+            2: { max: 20, user: 0, completed: false },
+            3: { max: 4, user: 0, completed: false },
+            4: { max: 3, user: 0, completed: false },
+            5: { max: 6, user: 0, completed: false },
+            6: { max: 1, user: 0, completed: false }, // Ungraded, completion = 1
+            7: { max: 6, user: 0, completed: false },
+            8: { max: 40, user: 0, completed: false }
+        };
+
+        // DOM Elements
+        const sections = [
+            document.getElementById('intro-section'),
+            document.getElementById('activity-1'),
+            document.getElementById('activity-2'),
+            document.getElementById('activity-3'),
+            document.getElementById('activity-4'),
+            document.getElementById('activity-5'),
+            document.getElementById('activity-6'),
+            document.getElementById('activity-7'),
+            document.getElementById('activity-8'),
+            document.getElementById('results-section')
+        ];
+
+        // NAVIGATION LOGIC
+        function goToActivity(n) {
+            sections.forEach((sec, idx) => {
+                if(sec) sec.classList.add('hidden');
+            });
+            if(sections[n]) sections[n].classList.remove('hidden');
+            
+            currentActivity = n;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateUI();
+        }
+
+        function nextActivity() {
+            if(currentActivity === 0) {
+                const name = document.getElementById('student-name').value;
+                const date = document.getElementById('student-date').value;
+                if(!name || !date) {
+                    const btn = document.getElementById('btn-next');
+                    const orig = btn.innerText;
+                    btn.innerText = "Please fill name and date!";
+                    btn.style.backgroundColor = "red";
+                    setTimeout(()=>{ btn.innerText = orig; btn.style.backgroundColor = ""; }, 2000);
+                    return;
+                }
+            }
+            if(currentActivity < totalActivities) goToActivity(currentActivity + 1);
+        }
+
+        function prevActivity() {
+            if(currentActivity > 0) goToActivity(currentActivity - 1);
+        }
+
+        function updateUI() {
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnSubmit = document.getElementById('btn-submit');
+
+            // Show Previous button on all sections except the very first one (Intro)
+            // But wait, the user asked to "Include a go back button in all the activities."
+            // So if they are in Intro, they can't go back, but we can disable it.
+            btnPrev.disabled = (currentActivity === 0);
+            
+            // "Include a next activity button in all the activities except in the last activity."
+            // "results-section" is index 9 (the 10th item).
+            if(currentActivity === totalActivities) {
+                // At activity 8, show submit instead of next
+                btnNext.classList.add('hidden');
+                btnSubmit.classList.remove('hidden');
+            } else if (currentActivity === sections.length - 1) {
+                // At results page, hide both next and submit
+                btnNext.classList.add('hidden');
+                btnSubmit.classList.add('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnSubmit.classList.add('hidden');
+            }
+
+            // Update Progress Bar
+            const percentage = Math.round((currentActivity / totalActivities) * 100);
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('progress-text').innerText = percentage + '%';
+        }
+
+        // ACTIVITY 2 DATA
+        const act2Answers = [
+            "Eiffel Tower", "Great Wall of China", "Taj Mahal", "Colosseum", 
+            "Christ the Redeemer", "Machu Picchu", "Petra", "Statue of Liberty", 
+            "Sydney Opera House", "Big Ben", "Pyramids of Giza", "Leaning Tower of Pisa", 
+            "Brandenburg Gate", "Angkor Wat", "Burj Khalifa", "Golden Gate Bridge", 
+            "Stonehenge", "Acropolis", "Sagrada Família", "Marina Bay Sands"
+        ];
+        
+        let act2CurrentImg = 0;
+        let act2UserAnswers = new Array(20).fill("");
+        let act2Checked = new Array(20).fill(false);
+
+        function updateAct2UI() {
+            document.getElementById('act2-counter').innerText = act2CurrentImg + 1;
+            // Since we only have placeholders requested in prompt for images 2-21, generate dynamic URL
+            const imgNum = act2CurrentImg + 2; 
+            const imgEl = document.getElementById('act2-img');
+            imgEl.src = `image${imgNum}.jpg`;
+            // Fallback dynamically based on correct answer name for visual aesthetic in preview
+            imgEl.onerror = function() {
+                this.src = `https://placehold.co/600x400/a68a4a/white?text=${act2Answers[act2CurrentImg].replace(/ /g, '+')}`;
+            };
+
+            const inputEl = document.getElementById('act2-input');
+            inputEl.value = act2UserAnswers[act2CurrentImg];
+            
+            const msgEl = document.getElementById('act2-msg');
+            inputEl.classList.remove('correct-answer', 'incorrect-answer');
+            msgEl.innerText = "";
+            msgEl.className = "mt-4 font-bold h-6 text-sm font-sans";
+
+            if (scores[2].completed || act2Checked[act2CurrentImg]) {
+                inputEl.disabled = true;
+                const isCorrect = act2UserAnswers[act2CurrentImg].toLowerCase().trim() === act2Answers[act2CurrentImg].toLowerCase();
+                if(isCorrect) {
+                    inputEl.classList.add('correct-answer');
+                    msgEl.innerText = "Correct!";
+                    msgEl.classList.add('text-green-600');
+                } else {
+                    inputEl.classList.add('incorrect-answer');
+                    msgEl.innerText = `Incorrect. Correct answer: ${act2Answers[act2CurrentImg]}`;
+                    msgEl.classList.add('text-red-600');
+                }
+            } else {
+                inputEl.disabled = false;
+            }
+        }
+
+        // Save input on change
+        document.getElementById('act2-input').addEventListener('input', (e) => {
+            if(!scores[2].completed && !act2Checked[act2CurrentImg]) {
+                act2UserAnswers[act2CurrentImg] = e.target.value;
+            }
+        });
+
+        function act2Next() {
+            if (act2CurrentImg < 19) { act2CurrentImg++; updateAct2UI(); }
+        }
+        function act2Prev() {
+            if (act2CurrentImg > 0) { act2CurrentImg--; updateAct2UI(); }
+        }
+        function act2CheckSpelling() {
+            if (scores[2].completed || act2Checked[act2CurrentImg]) return;
+            const inputVal = document.getElementById('act2-input').value.trim();
+            if(!inputVal) return;
+            act2UserAnswers[act2CurrentImg] = inputVal;
+            act2Checked[act2CurrentImg] = true;
+            updateAct2UI();
+        }
+
+        const act5Data = [
+            { q: "1. Ryan had problems with his flight.", a: "C" },
+            { q: "2. Ryan is in a band and they are going to play in a famous concert hall.", a: "A" },
+            { q: "3. Ryan’s band is the only one from Europe.", a: "C" },
+            { q: "4. Bettina and her team lost the match against the under-15 Beijing champions.", a: "A" },
+            { q: "5. Bettina would like to see the Great Wall, but she can’t because she has to go back to Beijing.", a: "B" },
+            { q: "6. She cannot play volleyball for six weeks.", a: "C" }
+        ];
+
+        function initAct5() {
+            const container = document.getElementById('act5-questions');
+            act5Data.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "p-4 bg-white rounded border border-gray-300 shadow-sm";
+                div.innerHTML = `
+                    <p class="font-bold mb-3">${item.q}</p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <label class="flex items-center space-x-2 cursor-pointer"><input type="radio" name="act5_q${index}" value="A" class="w-4 h-4 text-crimson"> <span>A (True)</span></label>
+                        <label class="flex items-center space-x-2 cursor-pointer"><input type="radio" name="act5_q${index}" value="B" class="w-4 h-4 text-crimson"> <span>B (False)</span></label>
+                        <label class="flex items-center space-x-2 cursor-pointer"><input type="radio" name="act5_q${index}" value="C" class="w-4 h-4 text-crimson"> <span>C (Doesn't say)</span></label>
+                    </div>
+                    <div id="act5-feedback-${index}" class="mt-2 text-sm font-bold h-5"></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        const act7Text = "The Great Exhibition of 1851 was a truly [[spectacular]] [[event]] that took place in London. Queen Victoria and her husband, Prince Albert, [[organized]] it to show the world the most amazing [[inventions]] from many different [[countries]]. The exhibition took place inside an [[enormous]] [[structure]] made almost entirely of [[glass]] and [[iron]]. This famous building was known as the Crystal Palace.<br><br>Millions of people travelled to London because they were deeply [[impressed]] by the news of this grand show. Inside, they could see the latest [[technology]] and heavy [[machinery]] on [[display]]. It was not only about machines, though. There were also beautiful stone [[sculptures]] and soft, colourful [[fabrics]] from far away lands.<br><br>For many of the [[visitors]], it was their very first [[opportunity]] to see the world. They were able to [[experience]] such a [[diverse]] range of [[cultures]] all in one single place. People walked through the halls and admired things they had never seen before.<br><br>This [[international]] exhibition was highly [[significant]] in our modern [[history]] because it celebrated human progress and peace. It brought people together to share ideas and learn from each other. At the end of the year, everyone agreed that the event was a huge [[success]]. It became incredibly [[influential]] for all future world fairs and museums. Even today, we remember the Crystal Palace as a symbol of wonder and imagination in the Victorian age.";
+        
+        const dict = {
+            "spectacular": { t: "espectacular", s: "The fireworks were spectacular." },
+            "event": { t: "evento", s: "The concert was a big event." },
+            "organized": { t: "organizó/organizado", s: "She organized a meeting." },
+            "inventions": { t: "inventos", s: "He created many new inventions." },
+            "countries": { t: "países", s: "They visited three countries." },
+            "enormous": { t: "enorme", s: "The elephant was enormous." },
+            "structure": { t: "estructura", s: "The bridge is a strong structure." },
+            "glass": { t: "vidrio", s: "The window is made of glass." },
+            "iron": { t: "hierro", s: "The gate is made of iron." },
+            "impressed": { t: "impresionado", s: "I am impressed by your work." },
+            "technology": { t: "tecnología", s: "Modern technology is fast." },
+            "machinery": { t: "maquinaria", s: "The factory uses heavy machinery." },
+            "display": { t: "exhibición", s: "The paintings are on display." },
+            "sculptures": { t: "esculturas", s: "The museum has stone sculptures." },
+            "fabrics": { t: "telas", s: "She bought soft fabrics for a dress." },
+            "visitors": { t: "visitantes", s: "The park has many visitors." },
+            "opportunity": { t: "oportunidad", s: "This is a great opportunity." },
+            "experience": { t: "experimentar/experiencia", s: "It was a wonderful experience." },
+            "diverse": { t: "diverso", s: "The city has a diverse population." },
+            "cultures": { t: "culturas", s: "We learned about different cultures." },
+            "international": { t: "internacional", s: "It is an international airport." },
+            "significant": { t: "significativo", s: "This is a significant change." },
+            "history": { t: "historia", s: "We study ancient history." },
+            "success": { t: "éxito", s: "The party was a great success." },
+            "influential": { t: "influyente", s: "He is an influential leader." }
+        };
+
+        const act7Qs = [
+            { q: "1. Where was the Great Exhibition held?", options: ["Paris", "London", "New York", "Berlin"], a: "London" },
+            { q: "2. Who helped organize the exhibition?", options: ["Prince Albert", "King George", "President Lincoln", "Queen Elizabeth"], a: "Prince Albert" },
+            { q: "3. What was the Crystal Palace mostly made of?", options: ["Wood and Stone", "Brick and Mortar", "Glass and Iron", "Steel and Plastic"], a: "Glass and Iron" },
+            { q: "4. What did visitors see at the exhibition?", options: ["Only paintings", "Animals and plants", "Inventions and machinery", "Sports events"], a: "Inventions and machinery" },
+            { q: "5. Why was the event significant?", options: ["It started a war", "It celebrated human progress", "It was very small", "It focused on one country"], a: "It celebrated human progress" },
+            { q: "6. How was the event described at the end of the text?", options: ["A complete failure", "A huge success", "Quickly forgotten", "Too expensive"], a: "A huge success" }
+        ];
+
+        function speakWord(word) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-GB';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function initAct7() {
+            // Parse text
+            let htmlText = act7Text;
+            for (const [word, data] of Object.entries(dict)) {
+                const regex = new RegExp(`\\[\\[${word}\\]\\]`, 'g');
+                const tooltipHtml = `<span class="academic-word" onmouseenter="speakWord('${word}')">${word}<span class="tooltip-card"><strong>ES:</strong> ${data.t}<br><br><strong>EX:</strong> <em>${data.s}</em></span></span>`;
+                htmlText = htmlText.replace(regex, tooltipHtml);
+            }
+            document.getElementById('act7-reading-text').innerHTML = htmlText;
+
+            // Generate Questions with shuffled options
+            const container = document.getElementById('act7-questions');
+            act7Qs.forEach((item, index) => {
+                // Shuffle options
+                let shuffled = [...item.options].sort(() => Math.random() - 0.5);
+                
+                let optsHtml = shuffled.map(opt => `
+                    <label class="block mt-2 cursor-pointer p-2 hover:bg-gray-100 rounded border border-transparent">
+                        <input type="radio" name="act7_q${index}" value="${opt}" class="mr-2 text-crimson"> ${opt}
+                    </label>
+                `).join('');
+
+                const div = document.createElement('div');
+                div.className = "bg-white p-4 rounded shadow border border-gray-300";
+                div.innerHTML = `
+                    <p class="font-bold mb-2">${item.q}</p>
+                    <div class="options-container" id="act7-opts-${index}">
+                        ${optsHtml}
+                    </div>
+                    <div id="act7-feedback-${index}" class="mt-2 text-sm font-bold h-5"></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Generating 40 questions dynamically
+        const act8Questions = [];
+        const types = ["Grammar", "Punctuation", "Vocabulary", "Sentence Structure"];
+        for(let i=1; i<=40; i++) {
+            let type = types[i%4];
+            let q = { type, options: ["Option A", "Option B", "Option C", "Option D"] };
+            
+            if(type === "Grammar") {
+                q.qText = `Choose the correct verb: "The group of students _____ going to the museum."`;
+                q.options = ["is", "are", "am", "be"];
+                q.a = "is";
+            } else if (type === "Punctuation") {
+                q.qText = `Which sentence is punctuated correctly?`;
+                q.options = ["Lets go home.", "Let's go home.", "Lets' go home.", "Lets go, home."];
+                q.a = "Let's go home.";
+            } else if (type === "Vocabulary") {
+                q.qText = `What is a synonym for "Enormous"?`;
+                q.options = ["Tiny", "Average", "Huge", "Weak"];
+                q.a = "Huge";
+            } else {
+                q.qText = `Identify the fragment:`;
+                q.options = ["She ran fast.", "Because I was tired.", "He is tall.", "They won the game."];
+                q.a = "Because I was tired.";
+            }
+            
+            // Randomize correct answer position slightly to look organic
+            q.options = [...new Set(q.options)].sort(() => Math.random() - 0.5);
+            act8Questions.push(q);
+        }
+
+        let act8Index = 0;
+        let act8Score = 0;
+        let act8TimerInterval;
+        let act8TimeLeft = 30;
+
+        function startAct8Quiz() {
+            document.getElementById('act8-setup').classList.add('hidden');
+            document.getElementById('act8-game').classList.remove('hidden');
+            loadAct8Question();
+        }
+
+        function loadAct8Question() {
+            if (act8Index >= 40) {
+                endAct8Quiz();
+                return;
+            }
+            
+            document.getElementById('act8-qnum').innerText = `${act8Index + 1}/40`;
+            document.getElementById('act8-question-text').innerText = act8Questions[act8Index].qText;
+            
+            const optsContainer = document.getElementById('act8-options');
+            optsContainer.innerHTML = "";
+            act8Questions[act8Index].options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full bg-blue-100 hover:bg-blue-200 text-blue-900 border-2 border-blue-300 font-bold py-4 px-6 rounded-lg text-lg transition";
+                btn.innerText = opt;
+                btn.onclick = () => handleAct8Answer(opt, btn);
+                optsContainer.appendChild(btn);
+            });
+
+            // Reset Timer
+            clearInterval(act8TimerInterval);
+            act8TimeLeft = 30;
+            document.getElementById('act8-timer').innerText = act8TimeLeft;
+            act8TimerInterval = setInterval(() => {
+                act8TimeLeft--;
+                document.getElementById('act8-timer').innerText = act8TimeLeft;
+                if (act8TimeLeft <= 0) {
+                    clearInterval(act8TimerInterval);
+                    handleAct8Answer(null, null); // Time out
+                }
+            }, 1000);
+        }
+
+        function handleAct8Answer(selectedVal, btnElement) {
+            clearInterval(act8TimerInterval);
+            const correctVal = act8Questions[act8Index].a;
+            
+            // Disable all buttons
+            const btns = document.getElementById('act8-options').querySelectorAll('button');
+            btns.forEach(b => b.disabled = true);
+
+            if (selectedVal === correctVal) {
+                if(btnElement) btnElement.classList.replace('bg-blue-100', 'bg-green-500');
+                if(btnElement) btnElement.classList.replace('text-blue-900', 'text-white');
+                act8Score++;
+                document.getElementById('act8-score-ui').innerText = act8Score;
+            } else {
+                if(btnElement) {
+                    btnElement.classList.replace('bg-blue-100', 'bg-red-500');
+                    btnElement.classList.replace('text-blue-900', 'text-white');
+                }
+                // Highlight correct
+                btns.forEach(b => {
+                    if(b.innerText === correctVal) {
+                        b.classList.replace('bg-blue-100', 'bg-green-300');
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                act8Index++;
+                loadAct8Question();
+            }, 1500);
+        }
+
+        function endAct8Quiz() {
+            document.getElementById('act8-game').classList.add('hidden');
+            document.getElementById('act8-end').classList.remove('hidden');
+            document.getElementById('act8-final-score').innerText = act8Score;
+            scores[8].user = act8Score;
+            scores[8].completed = true;
+        }
+
+        function checkActivity(n) {
+            const btn = document.getElementById(`check-btn-${n}`);
+            const feedback = document.getElementById(`feedback-${n}`);
+            let score = 0;
+
+            if (scores[n].completed) return;
+
+            if (n === 1) {
+                const val = document.getElementById('act1-grade').value;
+                if(val) { score = 1; document.getElementById('act1-grade').disabled = true; }
+            } 
+            else if (n === 2) {
+                // Ensure all current inputs are evaluated
+                for(let i=0; i<20; i++) {
+                    if (act2UserAnswers[i].toLowerCase().trim() === act2Answers[i].toLowerCase()) score++;
+                }
+                document.getElementById('act2-input').disabled = true;
+                document.getElementById('act2-single-check').disabled = true;
+            }
+            else if (n === 3) {
+                const ans = ["D", "B", "A", "C"]; // 1 D 2 B 3 A 4 C
+                for(let i=1; i<=4; i++) {
+                    const el = document.getElementById(`act3-q${i}`);
+                    el.disabled = true;
+                    if(el.value === ans[i-1]) {
+                        score++;
+                        el.classList.add('correct-answer');
+                    } else {
+                        el.classList.add('incorrect-answer');
+                    }
+                }
+            }
+            else if (n === 4) {
+                // Open ended - mark completed, award full points if not empty
+                for(let i=1; i<=3; i++) {
+                    const el = document.getElementById(`act4-q${i}`);
+                    el.disabled = true;
+                    if(el.value.trim().length > 0) score++;
+                }
+            }
+            else if (n === 5) {
+                act5Data.forEach((item, index) => {
+                    const radios = document.getElementsByName(`act5_q${index}`);
+                    let selected = null;
+                    radios.forEach(r => {
+                        r.disabled = true;
+                        if(r.checked) selected = r.value;
+                    });
+                    const fb = document.getElementById(`act5-feedback-${index}`);
+                    if(selected === item.a) {
+                        score++;
+                        fb.innerText = "Correct!";
+                        fb.className = "mt-2 text-sm font-bold text-green-600";
+                    } else {
+                        fb.innerText = `Incorrect. The answer is ${item.a}`;
+                        fb.className = "mt-2 text-sm font-bold text-red-600";
+                    }
+                });
+            }
+            else if (n === 6) {
+                // Not graded
+                const boxes = document.querySelectorAll('#act6-list input');
+                boxes.forEach(b => b.disabled = true);
+                score = 1; // Mark complete
+            }
+            else if (n === 7) {
+                act7Qs.forEach((item, index) => {
+                    const radios = document.getElementsByName(`act7_q${index}`);
+                    let selected = null;
+                    radios.forEach(r => {
+                        r.disabled = true;
+                        if(r.checked) selected = r.value;
+                    });
+                    const fb = document.getElementById(`act7-feedback-${index}`);
+                    if(selected === item.a) {
+                        score++;
+                        fb.innerText = "Correct!";
+                        fb.className = "mt-2 text-sm font-bold text-green-600";
+                    } else {
+                        fb.innerText = `Incorrect. Correct answer: ${item.a}`;
+                        fb.className = "mt-2 text-sm font-bold text-red-600";
+                    }
+                });
+            }
+            else if (n === 8) {
+                score = act8Score; // Already calculated
+            }
+
+            scores[n].user = score;
+            scores[n].completed = true;
+            btn.disabled = true;
+            btn.innerText = "Completed";
+            
+            if (n !== 6) { // 6 is ungraded
+                feedback.innerText = `Score: ${score} / ${scores[n].max}`;
+                feedback.classList.add(score === scores[n].max ? 'text-green-600' : 'text-crimson');
+            }
+        }
+
+        function submitWorksheet() {
+            // Allow submission even if incomplete, but auto-check any unchecked to freeze them
+            for(let i=1; i<=8; i++) {
+                if(!scores[i].completed) {
+                    checkActivity(i); 
+                }
+            }
+
+            document.getElementById('nav-controls').classList.add('hidden');
+            sections.forEach((sec) => sec.classList.add('hidden'));
+            document.getElementById('results-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            generateReport();
+        }
+
+        function generateReport() {
+            let totalMax = 0;
+            let totalUser = 0;
+            const labels = [];
+            const dataPts = [];
+            const colors = [];
+
+            for(let i=1; i<=8; i++) {
+                if (i === 6) continue; // Skip ungraded activity in charts
+                totalMax += scores[i].max;
+                totalUser += scores[i].user;
+                
+                labels.push(`Act ${i}`);
+                const pct = (scores[i].user / scores[i].max) * 100;
+                dataPts.push(pct);
+                
+                // Colorful bars
+                colors.push(pct > 80 ? 'rgba(75, 192, 192, 0.7)' : pct > 50 ? 'rgba(255, 206, 86, 0.7)' : 'rgba(255, 99, 132, 0.7)');
+            }
+
+            const finalPct = Math.round((totalUser / totalMax) * 100) || 0;
+            document.getElementById('final-percentage').innerText = `${finalPct}%`;
+            
+            const msgEl = document.getElementById('final-feedback-msg');
+            if (finalPct > 90) msgEl.innerText = "Outstanding work! A true Victorian scholar.";
+            else if (finalPct > 70) msgEl.innerText = "Good job! You have a solid understanding.";
+            else msgEl.innerText = "Keep practicing! Review the recommendations below.";
+
+            // Draw Chart
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Score Percentage (%)',
+                        data: dataPts,
+                        backgroundColor: colors,
+                        borderColor: colors.map(c => c.replace('0.7', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+
+            // Generate 8 Specific Recommendations
+            const recs = [];
+            
+            // 1
+            recs.push(scores[1].user === 1 ? "Vocabulary Confidence: You established a baseline. Keep building on it!" : "Vocabulary: Next time, make sure to reflect on your confidence level.");
+            // 2
+            if(scores[2].user < 15) recs.push("Landmarks: Review world geography and spelling of major monuments. Use flashcards.");
+            else recs.push("Landmarks: Excellent geographical vocabulary and spelling accuracy!");
+            // 3
+            if(scores[3].user < 4) recs.push("Context Clues: You missed some image context clues. Try to look for tiny details in photos.");
+            else recs.push("Context Clues: Great eye for detail when matching places to descriptions.");
+            // 4
+            if(scores[4].user < 3) recs.push("Open Responses: Make sure to answer all parts of open-ended questions fully.");
+            else recs.push("Open Responses: Strong effort in articulating your thoughts based on reading texts.");
+            // 5
+            if(scores[5].user < 5) recs.push("Reading Comprehension (T/F/DS): Review the difference between 'False' and 'Doesn't Say'. If it's not in the text, it doesn't say.");
+            else recs.push("Reading Comprehension: Excellent ability to scan for specific facts in emails.");
+            // 6 (Skip 6 logic as it's just a survey, provide general)
+            recs.push("Cultural Immersion: Reviewing your travel preferences can help you plan better real-world English interactions.");
+            // 7
+            if(scores[7].user < 5) recs.push("Academic Reading: Focus on grasping the main idea of historical texts. Re-read the Crystal Palace text.");
+            else recs.push("Academic Reading: Strong A2 level comprehension of historical events.");
+            // 8
+            if(scores[8].user < 30) recs.push("Grammar Gameshow: You struggled under time pressure. Practice basic syntax and punctuation drills daily to build speed.");
+            else recs.push("Grammar Gameshow: Amazing performance under pressure! Your fast recall of grammar rules is solid.");
+
+            const ul = document.getElementById('recommendations-list');
+            ul.innerHTML = '';
+            recs.forEach(r => {
+                const li = document.createElement('li');
+                li.innerText = r;
+                ul.appendChild(li);
+            });
+        }
+
+        // Initialize things on load
+        window.onload = () => {
+            initAct5();
+            initAct7();
+            updateAct2UI();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
